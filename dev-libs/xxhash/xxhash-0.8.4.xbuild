@@ -1,0 +1,26 @@
+# Copyright 2026 Chernov A.A.
+# This is a part of mingw-portage project: 
+# http://sourceforge.net/projects/mingwportage/
+# Distributed under the terms of the GNU General Public License v2
+
+DESCRIPTION="Extremely fast non-cryptographic hash algorithm"
+
+HOMEPAGE="https://xxhash.com/"
+
+SRC_URI="https://github.com/Cyan4973/xxHash/archive/v${PV}.tar.gz -> ${P}.tar.gz"
+
+LICENSE="BSD-2 GPL-2+"
+
+USE_CMAKE=yes
+CMAKE_GENERATOR=Ninja
+
+src_configure()
+{
+	cmake -GNinja \
+		-DCMAKE_INSTALL_PREFIX="${PREFIX}" \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DBUILD_SHARED_LIBS=ON \
+		-DXXHASH_BUILD_XXHSUM=ON \
+		-DDISPATCH=OFF \
+		${WORKDIR}/${SOURCES_DIR}/build/cmake
+}
