@@ -11,7 +11,7 @@ LICENSE="public-domain LGPL-2.1+ GPL-2+"
 
 MY_PN="xz"
 MY_P="${MY_PN}-${PV}"
-SRC_URI="http://tukaani.org/xz/${MY_P}.tar.gz"
+SRC_URI="https://github.com/tukaani-project/xz/releases/download/v${PV}/${MY_P}.tar.xz"
 
 SOURCES_DIR="${MY_P}"
 
