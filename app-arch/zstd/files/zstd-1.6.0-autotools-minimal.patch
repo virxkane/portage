@@ -1,6 +1,6 @@
-diff -urBbN zstd-1.5.7-orig/Makefile.am zstd-1.5.7/Makefile.am
---- zstd-1.5.7-orig/Makefile.am	1970-01-01 04:00:00.000000000 +0400
-+++ zstd-1.5.7/Makefile.am	2026-03-29 14:11:27.874512900 +0400
+diff -urBbN zstd-1.6.0-orig/Makefile.am zstd-1.6.0/Makefile.am
+--- zstd-1.6.0-orig/Makefile.am	1970-01-01 04:00:00.000000000 +0400
++++ zstd-1.6.0/Makefile.am	2026-12-22 14:02:00.851908600 +0400
 @@ -0,0 +1,6 @@
 +ACLOCAL_AMFLAGS = -I m4
 +#SUBDIRS = examples lib programs tests
@@ -8,12 +8,12 @@ diff -urBbN zstd-1.5.7-orig/Makefile.am zstd-1.5.7/Makefile.am
 +
 +pkgconfig_DATA  = lib/libzstd.pc
 +pkgconfigdir    = ${libdir}/pkgconfig
-diff -urBbN zstd-1.5.7-orig/configure.ac zstd-1.5.7/configure.ac
---- zstd-1.5.7-orig/configure.ac	1970-01-01 04:00:00.000000000 +0400
-+++ zstd-1.5.7/configure.ac	2026-03-29 15:12:32.413538900 +0400
+diff -urBbN zstd-1.6.0-orig/configure.ac zstd-1.6.0/configure.ac
+--- zstd-1.6.0-orig/configure.ac	1970-01-01 04:00:00.000000000 +0400
++++ zstd-1.6.0/configure.ac	2026-12-22 14:05:30.289186400 +0400
 @@ -0,0 +1,129 @@
 +AC_PREREQ([2.57])
-+AC_INIT([zstd],[1.5.7])
++AC_INIT([zstd],[1.6.0])
 +AC_CONFIG_MACRO_DIR([m4])
 +AC_CONFIG_SRCDIR([lib/common/zstd_common.c])
 +AM_INIT_AUTOMAKE([no-define foreign])
@@ -141,9 +141,9 @@ diff -urBbN zstd-1.5.7-orig/configure.ac zstd-1.5.7/configure.ac
 +AC_CONFIG_FILES([Makefile lib/Makefile programs/Makefile])
 +AC_CONFIG_FILES([lib/libzstd.pc])
 +AC_OUTPUT
-diff -urBbN zstd-1.5.7-orig/lib/Makefile.am zstd-1.5.7/lib/Makefile.am
---- zstd-1.5.7-orig/lib/Makefile.am	1970-01-01 04:00:00.000000000 +0400
-+++ zstd-1.5.7/lib/Makefile.am	2026-03-29 14:24:14.646490500 +0400
+diff -urBbN zstd-1.6.0-orig/lib/Makefile.am zstd-1.6.0/lib/Makefile.am
+--- zstd-1.6.0-orig/lib/Makefile.am	1970-01-01 04:00:00.000000000 +0400
++++ zstd-1.6.0/lib/Makefile.am	2026-12-22 14:02:00.865777400 +0400
 @@ -0,0 +1,87 @@
 +include_HEADERS = \
 +	zstd.h \
@@ -232,9 +232,9 @@ diff -urBbN zstd-1.5.7-orig/lib/Makefile.am zstd-1.5.7/lib/Makefile.am
 +EXTRA_DIST = \
 +	BUCK \
 +	README.md
-diff -urBbN zstd-1.5.7-orig/lib/libzstd.pc.in zstd-1.5.7/lib/libzstd.pc.in
---- zstd-1.5.7-orig/lib/libzstd.pc.in	2025-02-19 04:04:24.000000000 +0400
-+++ zstd-1.5.7/lib/libzstd.pc.in	2026-03-29 15:08:41.428784400 +0400
+diff -urBbN zstd-1.6.0-orig/lib/libzstd.pc.in zstd-1.6.0/lib/libzstd.pc.in
+--- zstd-1.6.0-orig/lib/libzstd.pc.in	2026-11-24 02:40:52.000000000 +0400
++++ zstd-1.6.0/lib/libzstd.pc.in	2026-12-22 14:03:33.351363100 +0400
 @@ -2,10 +2,10 @@
  #   Copyright (c) Meta Platforms, Inc. and affiliates.
  #   BSD 2-Clause License (https://opensource.org/licenses/bsd-license.php)
@@ -250,15 +250,16 @@ diff -urBbN zstd-1.5.7-orig/lib/libzstd.pc.in zstd-1.5.7/lib/libzstd.pc.in
  
  Name: zstd
  Description: fast lossless compression algorithm library
-@@ -13,4 +13,4 @@
+@@ -13,5 +13,5 @@
  Version: @VERSION@
  Libs: -L${libdir} -lzstd @LIBS_MT@
  Libs.private: @LIBS_PRIVATE@
 -Cflags: -I${includedir} @LIBS_MT@
 +Cflags: -I${includedir} @CFLAGS_MT@
-diff -urBbN zstd-1.5.7-orig/programs/Makefile.am zstd-1.5.7/programs/Makefile.am
---- zstd-1.5.7-orig/programs/Makefile.am	1970-01-01 04:00:00.000000000 +0400
-+++ zstd-1.5.7/programs/Makefile.am	2026-03-29 14:11:27.887479000 +0400
+ License: BSD-3-Clause OR GPL-2.0-only
+diff -urBbN zstd-1.6.0-orig/programs/Makefile.am zstd-1.6.0/programs/Makefile.am
+--- zstd-1.6.0-orig/programs/Makefile.am	1970-01-01 04:00:00.000000000 +0400
++++ zstd-1.6.0/programs/Makefile.am	2026-12-22 14:02:00.881462700 +0400
 @@ -0,0 +1,61 @@
 +
 +bin_PROGRAMS = zstd
