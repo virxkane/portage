@@ -19,7 +19,7 @@ SRC_URI="http://www.openssl.org/source/${P}.tar.gz"
 
 src_prepare()
 {
-	epatch "${P}-mingw64-no-multilib.patch"
+	epatch "${PN}-3.5.5-mingw64-no-multilib.patch"
 }
 
 src_configure()
