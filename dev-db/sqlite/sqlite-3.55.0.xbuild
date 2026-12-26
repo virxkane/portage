@@ -9,14 +9,12 @@ HOMEPAGE="http://www.sqlite.org/"
 
 LICENSE="as-is"
 
-#  external dependencies:
-# zlib (Xcode)
-
+DEPEND="sys-libs/zlib"
 RDEPEND="meta-virtual/pthreads"
 
-SVER="3510100"
+SVER="3550000"
 
-SRC_URI="http://www.sqlite.org/2025/${PN}-autoconf-${SVER}.tar.gz"
+SRC_URI="http://www.sqlite.org/2026/${PN}-autoconf-${SVER}.tar.gz"
 
 SOURCES_DIR="${PN}-autoconf-${SVER}"
 
