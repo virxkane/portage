@@ -1,7 +1,7 @@
-From 0e9b3bd3a73e2fffd41138eb4d83d6fd73996330 Mon Sep 17 00:00:00 2001
+From 8e1fc633a823319f7dd4e3e6d60a16d703d14fce Mon Sep 17 00:00:00 2001
 From: Christoph Reiter <reiter.christoph@gmail.com>
 Date: Sat, 3 Jan 2026 16:39:43 +0100
-Subject: [PATCH 099/N] mmapmodule: define DONT_USE_SEH
+Subject: [PATCH 097/N] mmapmodule: define DONT_USE_SEH
 
 copy the logic from callproc.c
 ---
@@ -9,7 +9,7 @@ copy the logic from callproc.c
  1 file changed, 7 insertions(+)
 
 diff --git a/Modules/mmapmodule.c b/Modules/mmapmodule.c
-index 43f4763..4a49b5f 100644
+index 269c87f..1d00e1c 100644
 --- a/Modules/mmapmodule.c
 +++ b/Modules/mmapmodule.c
 @@ -62,6 +62,13 @@ my_getallocationgranularity (void)

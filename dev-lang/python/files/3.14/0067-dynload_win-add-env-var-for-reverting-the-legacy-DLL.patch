@@ -1,4 +1,4 @@
-From 094498e47ccc870bfd770ed836ee53bb2d33ad03 Mon Sep 17 00:00:00 2001
+From d07947a7006f6e82a6b8bfe97136ad9ecd3f25d5 Mon Sep 17 00:00:00 2001
 From: Naveen M K <naveen521kk@gmail.com>
 Date: Sat, 5 Aug 2023 14:10:27 +0530
 Subject: [PATCH 067/N] dynload_win: add env var for reverting the legacy DLL
@@ -77,7 +77,7 @@ index 6324063..4f64dd0 100644
          PyMem_Free(wpathname);
  
 diff --git a/Tools/build/check_extension_modules.py b/Tools/build/check_extension_modules.py
-index 668db8d..fb5c69b 100644
+index d6b0db0..27c2cb6 100644
 --- a/Tools/build/check_extension_modules.py
 +++ b/Tools/build/check_extension_modules.py
 @@ -69,6 +69,10 @@ WINDOWS_MODULES = {

@@ -1,4 +1,4 @@
-From 02e167001e65ab90b5763778f1d21d12ad95f50f Mon Sep 17 00:00:00 2001
+From 90c8abd2be6a877a49dd1a76322c673a38f70527 Mon Sep 17 00:00:00 2001
 From: Naveen M K <naveen521kk@gmail.com>
 Date: Sun, 18 Jun 2023 14:29:50 +0530
 Subject: [PATCH 055/N] configure: correctly find native python
@@ -9,10 +9,10 @@ it's required for regen-modules
  1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/configure.ac b/configure.ac
-index 0e9b211..672b3d9 100644
+index 1f84efc..dbccadf 100644
 --- a/configure.ac
 +++ b/configure.ac
-@@ -204,9 +204,11 @@ AC_SUBST([FREEZE_MODULE])
+@@ -221,9 +221,11 @@ AC_SUBST([FREEZE_MODULE])
  AC_SUBST([FREEZE_MODULE_DEPS])
  AC_SUBST([PYTHON_FOR_BUILD_DEPS])
  

@@ -1,4 +1,4 @@
-From 3f5f8b7ff50afbed4f2b11e4834e371d4b4485e7 Mon Sep 17 00:00:00 2001
+From d85f933809b666ac82abceca4797f49ff171b40a Mon Sep 17 00:00:00 2001
 From: Naveen M K <naveen521kk@gmail.com>
 Date: Tue, 20 Jun 2023 18:43:59 +0530
 Subject: [PATCH 057/N] getpath: add support for mingw
@@ -8,11 +8,11 @@ Subject: [PATCH 057/N] getpath: add support for mingw
 ---
  Include/pylifecycle.h    |  1 +
  Lib/test/test_getpath.py |  6 +++
- Modules/getpath.c        | 40 +++++++++++++++++++
- Modules/getpath.py       | 83 ++++++++++++++++++++++++++--------------
+ Modules/getpath.c        | 40 ++++++++++++++++++++
+ Modules/getpath.py       | 81 ++++++++++++++++++++++++++--------------
  Python/fileutils.c       | 41 ++++++++++++--------
  Python/pathconfig.c      |  2 +-
- 6 files changed, 128 insertions(+), 45 deletions(-)
+ 6 files changed, 127 insertions(+), 44 deletions(-)
 
 diff --git a/Include/pylifecycle.h b/Include/pylifecycle.h
 index 9f842cb..6eb171d 100644
@@ -27,10 +27,10 @@ index 9f842cb..6eb171d 100644
  PyAPI_FUNC(char) Py_GetSepA(const char *);
  
 diff --git a/Lib/test/test_getpath.py b/Lib/test/test_getpath.py
-index 6ce82cf..6e9b165 100644
+index 6a2e1d9..30a8d40 100644
 --- a/Lib/test/test_getpath.py
 +++ b/Lib/test/test_getpath.py
-@@ -980,6 +980,9 @@ class MockNTNamespace(dict):
+@@ -1151,6 +1151,9 @@ class MockNTNamespace(dict):
          except AttributeError:
              raise KeyError(key) from None
  
@@ -40,7 +40,7 @@ index 6ce82cf..6e9b165 100644
      def abspath(self, path):
          if self.isabs(path):
              return path
-@@ -1158,6 +1161,9 @@ class MockPosixNamespace(dict):
+@@ -1329,6 +1332,9 @@ class MockPosixNamespace(dict):
          except AttributeError:
              raise KeyError(key) from None
  
@@ -51,7 +51,7 @@ index 6ce82cf..6e9b165 100644
          if self.isabs(path):
              return path
 diff --git a/Modules/getpath.c b/Modules/getpath.c
-index 1e75993..9dd63e4 100644
+index 22fd425..dcdd047 100644
 --- a/Modules/getpath.c
 +++ b/Modules/getpath.c
 @@ -60,6 +60,25 @@
@@ -106,7 +106,7 @@ index 1e75993..9dd63e4 100644
      if (pos < 0) {
          return Py_GetConstant(Py_CONSTANT_EMPTY_STR);
      }
-@@ -564,6 +595,7 @@ done:
+@@ -566,6 +597,7 @@ done:
  
  
  static PyMethodDef getpath_methods[] = {
@@ -114,7 +114,7 @@ index 1e75993..9dd63e4 100644
      {"abspath", getpath_abspath, METH_VARARGS, NULL},
      {"basename", getpath_basename, METH_VARARGS, NULL},
      {"dirname", getpath_dirname, METH_VARARGS, NULL},
-@@ -919,6 +951,11 @@ _PyConfig_InitPathConfig(PyConfig *config, int compute_path_config)
+@@ -925,6 +957,11 @@ _PyConfig_InitPathConfig(PyConfig *config, int compute_path_config)
  #else
          !decode_to_dict(dict, "os_name", "posix") ||
  #endif
@@ -126,7 +126,7 @@ index 1e75993..9dd63e4 100644
  #ifdef WITH_NEXT_FRAMEWORK
          !int_to_dict(dict, "WITH_NEXT_FRAMEWORK", 1) ||
  #else
-@@ -950,6 +987,9 @@ _PyConfig_InitPathConfig(PyConfig *config, int compute_path_config)
+@@ -956,6 +993,9 @@ _PyConfig_InitPathConfig(PyConfig *config, int compute_path_config)
  #endif
  #ifndef MS_WINDOWS
          PyDict_SetItemString(dict, "winreg", Py_None) < 0 ||
@@ -137,7 +137,7 @@ index 1e75993..9dd63e4 100644
          PyDict_SetItemString(dict, "__builtins__", PyEval_GetBuiltins()) < 0
      ) {
 diff --git a/Modules/getpath.py b/Modules/getpath.py
-index b89d742..8798b89 100644
+index 93a09e4..16a5f6a 100644
 --- a/Modules/getpath.py
 +++ b/Modules/getpath.py
 @@ -30,6 +30,7 @@
@@ -156,7 +156,7 @@ index b89d742..8798b89 100644
  
  # ** Values calculated at runtime **
  # config            -- [in/out] dict of the PyConfig structure
-@@ -187,8 +189,27 @@ if os_name == 'posix' or os_name == 'darwin':
+@@ -185,8 +187,27 @@ if os_name == 'posix' or os_name == 'darwin':
      ZIP_LANDMARK = f'{platlibdir}/python{VERSION_MAJOR}{VERSION_MINOR}{ABI_THREAD}.zip'
      DELIM = ':'
      SEP = '/'
@@ -183,9 +183,9 @@ index b89d742..8798b89 100644
 +
 +elif os_name == 'nt': # MSVC
      BUILDDIR_TXT = 'pybuilddir.txt'
-     BUILD_LANDMARK = f'{VPATH}\\Modules\\Setup.local'
      DEFAULT_PROGRAM_NAME = f'python'
-@@ -201,6 +222,7 @@ elif os_name == 'nt':
+     STDLIB_SUBDIR = 'Lib'
+@@ -198,6 +219,7 @@ elif os_name == 'nt':
      WINREG_KEY = f'SOFTWARE\\Python\\PythonCore\\{PYWINVER}\\PythonPath'
      DELIM = ';'
      SEP = '\\'
@@ -193,16 +193,16 @@ index b89d742..8798b89 100644
  
  
  # ******************************************************************************
-@@ -213,6 +235,8 @@ def search_up(prefix, *landmarks, test=isfile):
+@@ -210,6 +232,8 @@ def search_up(prefix, *landmarks, test=isfile):
              return prefix
          prefix = dirname(prefix)
  
 +def _normpath(p):
 +    return normpath(p) if p is not None else None
  
- # ******************************************************************************
- # READ VARIABLES FROM config
-@@ -264,10 +288,10 @@ if py_setpath:
+ # The traditional Windows path length limit, not counting the terminating NUL.
+ MAX_PATH = 260
+@@ -284,10 +308,10 @@ if py_setpath:
      if not executable:
          executable = real_executable
  
@@ -215,16 +215,8 @@ index b89d742..8798b89 100644
  if not executable:
      # All platforms default to real_executable if known at this
      # stage. POSIX does not set this value.
-@@ -514,15 +538,15 @@ if ((not home_was_set and real_executable_dir and not py_setpath)
-     except (FileNotFoundError, PermissionError):
-         if isfile(joinpath(real_executable_dir, BUILD_LANDMARK)):
-             build_prefix = joinpath(real_executable_dir, VPATH)
--            if os_name == 'nt':
-+            if os_name == 'nt' and not is_mingw:
-                 # QUIRK: Windows builds need platstdlib_dir to be the executable
-                 # dir. Normally the builddir marker handles this, but in this
-                 # case we need to correct manually.
-                 platstdlib_dir = real_executable_dir
+@@ -558,8 +582,8 @@ if ((not home_was_set and real_executable_dir and not py_setpath)
+         pass
  
      if build_prefix:
 -        if os_name == 'nt':
@@ -234,7 +226,7 @@ index b89d742..8798b89 100644
              build_stdlib_prefix = build_prefix
          else:
              build_stdlib_prefix = search_up(build_prefix, *BUILDSTDLIB_LANDMARKS)
-@@ -571,6 +595,9 @@ else:
+@@ -608,6 +632,9 @@ else:
      # First try to detect prefix by looking alongside our runtime library, if known
      if library and not prefix:
          library_dir = dirname(library)
@@ -244,7 +236,7 @@ index b89d742..8798b89 100644
          if ZIP_LANDMARK:
              if os_name == 'nt':
                  # QUIRK: Windows does not search up for ZIP file
-@@ -617,7 +644,7 @@ else:
+@@ -654,7 +681,7 @@ else:
  
      # Detect exec_prefix by searching from executable for the platstdlib_dir
      if PLATSTDLIB_LANDMARK and not exec_prefix:
@@ -253,7 +245,7 @@ index b89d742..8798b89 100644
              # QUIRK: Windows always assumed these were the same
              # gh-100320: Our PYDs are assumed to be relative to the Lib directory
              # (that is, prefix) rather than the executable (that is, executable_dir)
-@@ -629,7 +656,7 @@ else:
+@@ -671,7 +698,7 @@ else:
          if not exec_prefix and EXEC_PREFIX:
              exec_prefix = EXEC_PREFIX
          if not exec_prefix or not isdir(joinpath(exec_prefix, PLATSTDLIB_LANDMARK)):
@@ -262,7 +254,7 @@ index b89d742..8798b89 100644
                  # QUIRK: If DLLs is missing on Windows, don't warn, just assume
                  # that they're in exec_prefix
                  if not platstdlib_dir:
-@@ -676,7 +703,7 @@ if not base_exec_prefix:
+@@ -718,7 +745,7 @@ if not base_exec_prefix:
  
  if py_setpath:
      # If Py_SetPath was called then it overrides any existing search path
@@ -271,7 +263,7 @@ index b89d742..8798b89 100644
      config['module_search_paths_set'] = 1
  
  elif not pythonpath_was_set:
-@@ -691,7 +718,7 @@ elif not pythonpath_was_set:
+@@ -733,7 +760,7 @@ elif not pythonpath_was_set:
              pythonpath.append(abspath(p))
  
      # Then add the default zip file
@@ -280,7 +272,7 @@ index b89d742..8798b89 100644
          # QUIRK: Windows uses the library directory rather than the prefix
          if library:
              library_dir = dirname(library)
-@@ -704,7 +731,7 @@ elif not pythonpath_was_set:
+@@ -746,7 +773,7 @@ elif not pythonpath_was_set:
      else:
          pythonpath.append(joinpath(base_prefix, ZIP_LANDMARK))
  
@@ -289,7 +281,7 @@ index b89d742..8798b89 100644
          # QUIRK: Windows also lists paths in the registry. Paths are stored
          # as the default value of each subkey of
          # {HKCU,HKLM}\Software\Python\PythonCore\{winver}\PythonPath
-@@ -745,7 +772,7 @@ elif not pythonpath_was_set:
+@@ -787,7 +814,7 @@ elif not pythonpath_was_set:
      if not platstdlib_dir and base_exec_prefix:
          platstdlib_dir = joinpath(base_exec_prefix, PLATSTDLIB_LANDMARK)
  
@@ -298,7 +290,7 @@ index b89d742..8798b89 100644
          # QUIRK: Windows generates paths differently
          if platstdlib_dir:
              pythonpath.append(platstdlib_dir)
-@@ -763,7 +790,7 @@ elif not pythonpath_was_set:
+@@ -805,7 +832,7 @@ elif not pythonpath_was_set:
          if platstdlib_dir:
              pythonpath.append(platstdlib_dir)
  
@@ -307,7 +299,7 @@ index b89d742..8798b89 100644
      config['module_search_paths_set'] = 1
  
  
-@@ -774,11 +801,11 @@ elif not pythonpath_was_set:
+@@ -816,11 +843,11 @@ elif not pythonpath_was_set:
  # QUIRK: Non-Windows replaces prefix/exec_prefix with defaults when running
  # in build directory. This happens after pythonpath calculation.
  # Virtual environments using the build directory Python still keep their prefix.
@@ -322,7 +314,7 @@ index b89d742..8798b89 100644
      base_exec_prefix = config.get('base_exec_prefix') or EXEC_PREFIX or base_prefix
  
  
-@@ -802,23 +829,23 @@ if pth:
+@@ -844,23 +871,23 @@ if pth:
              warn("unsupported 'import' line in ._pth file")
          else:
              pythonpath.append(joinpath(pth_dir, line))
@@ -359,10 +351,10 @@ index b89d742..8798b89 100644
 +config['stdlib_dir'] = _normpath(stdlib_dir or '')
 +config['platstdlib_dir'] = _normpath(platstdlib_dir or '')
 diff --git a/Python/fileutils.c b/Python/fileutils.c
-index 78603d4..660456d 100644
+index d5495ec..7ed7665 100644
 --- a/Python/fileutils.c
 +++ b/Python/fileutils.c
-@@ -2201,7 +2201,11 @@ _Py_abspath(const wchar_t *path, wchar_t **abspath_p)
+@@ -2227,7 +2227,11 @@ _Py_abspath(const wchar_t *path, wchar_t **abspath_p)
      }
  
  #ifdef MS_WINDOWS
@@ -375,7 +367,7 @@ index 78603d4..660456d 100644
  #else
      wchar_t cwd[MAXPATHLEN + 1];
      cwd[Py_ARRAY_LENGTH(cwd) - 1] = 0;
-@@ -2506,11 +2510,16 @@ _Py_normpath_and_size(wchar_t *path, Py_ssize_t size, Py_ssize_t *normsize)
+@@ -2532,11 +2536,16 @@ _Py_normpath_and_size(wchar_t *path, Py_ssize_t size, Py_ssize_t *normsize)
      wchar_t *minP2 = path;  // the beginning of the destination range
      wchar_t lastC = L'\0';  // the last ljusted character, p2[-1] in most cases
  
@@ -394,7 +386,7 @@ index 78603d4..660456d 100644
  #endif
  #define SEP_OR_END(x) (IS_SEP(x) || IS_END(x))
  
-@@ -2523,15 +2532,15 @@ _Py_normpath_and_size(wchar_t *path, Py_ssize_t size, Py_ssize_t *normsize)
+@@ -2549,15 +2558,15 @@ _Py_normpath_and_size(wchar_t *path, Py_ssize_t size, Py_ssize_t *normsize)
          p2 = p1;
  #else
          for (; p2 < p1; ++p2) {
@@ -413,7 +405,7 @@ index 78603d4..660456d 100644
              minP2++;
          }
  #endif
-@@ -2540,8 +2549,8 @@ _Py_normpath_and_size(wchar_t *path, Py_ssize_t size, Py_ssize_t *normsize)
+@@ -2566,8 +2575,8 @@ _Py_normpath_and_size(wchar_t *path, Py_ssize_t size, Py_ssize_t *normsize)
          // Skip leading '.\'
          lastC = *++p1;
  #ifdef ALTSEP
@@ -424,7 +416,7 @@ index 78603d4..660456d 100644
          }
  #endif
          while (IS_SEP(p1)) {
-@@ -2553,18 +2562,18 @@ _Py_normpath_and_size(wchar_t *path, Py_ssize_t size, Py_ssize_t *normsize)
+@@ -2579,18 +2588,18 @@ _Py_normpath_and_size(wchar_t *path, Py_ssize_t size, Py_ssize_t *normsize)
      for (; !IS_END(p1); ++p1) {
          wchar_t c = *p1;
  #ifdef ALTSEP
@@ -448,7 +440,7 @@ index 78603d4..660456d 100644
                      if (p2 == minP2
                          || (p3[0] == L'.' && p3[1] == L'.' && IS_SEP(&p3[2])))
                      {
-@@ -2573,7 +2582,7 @@ _Py_normpath_and_size(wchar_t *path, Py_ssize_t size, Py_ssize_t *normsize)
+@@ -2599,7 +2608,7 @@ _Py_normpath_and_size(wchar_t *path, Py_ssize_t size, Py_ssize_t *normsize)
                          *p2++ = L'.';
                          *p2++ = L'.';
                          lastC = L'.';
@@ -457,7 +449,7 @@ index 78603d4..660456d 100644
                          // Absolute path, so absorb segment
                          p2 = p3 + 1;
                      } else {
-@@ -2584,7 +2593,7 @@ _Py_normpath_and_size(wchar_t *path, Py_ssize_t size, Py_ssize_t *normsize)
+@@ -2610,7 +2619,7 @@ _Py_normpath_and_size(wchar_t *path, Py_ssize_t size, Py_ssize_t *normsize)
                  } else {
                      *p2++ = lastC = c;
                  }
@@ -466,7 +458,7 @@ index 78603d4..660456d 100644
              } else {
                  *p2++ = lastC = c;
              }
-@@ -2594,7 +2603,7 @@ _Py_normpath_and_size(wchar_t *path, Py_ssize_t size, Py_ssize_t *normsize)
+@@ -2620,7 +2629,7 @@ _Py_normpath_and_size(wchar_t *path, Py_ssize_t size, Py_ssize_t *normsize)
      }
      *p2 = L'\0';
      if (p2 != minP2) {
@@ -476,7 +468,7 @@ index 78603d4..660456d 100644
          }
      } else {
 diff --git a/Python/pathconfig.c b/Python/pathconfig.c
-index f06c5dd..4feaaa8 100644
+index 770938f..74980cb 100644
 --- a/Python/pathconfig.c
 +++ b/Python/pathconfig.c
 @@ -127,7 +127,7 @@ Py_GetSepW(const wchar_t *name)
