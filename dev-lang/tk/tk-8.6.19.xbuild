@@ -17,15 +17,6 @@ RDEPEND="dev-lang/tcl"
 SOURCES_DIR="${PN}${PV}/win"
 BUILD_IN_SEPARATE_DIR=yes
 
-src_prepare()
-{
-	pushd ..
-	epatch "${P}-add-pkgconfig-file.patch"
-	popd
-	mv configure.in configure.ac
-	autoconf
-}
-
 src_configure()
 {
 	local opt_64bit=""
