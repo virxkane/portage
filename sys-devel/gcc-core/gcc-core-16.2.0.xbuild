@@ -83,11 +83,11 @@ src_unpack()
 
 src_prepare()
 {
-	epatch "${MY_P}-skip-texinfo.patch"
-	epatch "${MY_P}-skip-testsuite.patch"
-	epatch "${MY_P}-libstdc++-export.patch"
-	epatch "${MY_P}-mingw-w64-target-path.patch"
-	epatch "${MY_P}-mingw-w64-bootstrap-target-flags.patch"
+	epatch "${MY_PN}-16.1.0-skip-texinfo.patch"
+	epatch "${MY_PN}-16.1.0-skip-testsuite.patch"
+	epatch "${MY_PN}-16.1.0-libstdc++-export.patch"
+	epatch "${MY_PN}-16.1.0-mingw-w64-target-path.patch"
+	epatch "${MY_PN}-16.1.0-mingw-w64-bootstrap-target-flags.patch"
 }
 
 src_configure()
