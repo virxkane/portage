@@ -22,7 +22,6 @@ src_prepare()
 {
 	epatch "${PN}-20211016-mingw-r1.patch"
 	epatch "${PN}-20240203-dont-check.patch"
-	rm -r "examples"
 
 	# patch update-ca-certificates with appropriate prefix
 	cat sbin/update-ca-certificates | \
