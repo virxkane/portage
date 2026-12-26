@@ -5,7 +5,7 @@
 
 DESCRIPTION="Tool Command Language"
 
-HOMEPAGE="http://www.tcl.tk/"
+HOMEPAGE="http://www.tcl-lang.org/"
 
 SRC_URI="https://downloads.sourceforge.net/tcl/${PN}-core${PV}-src.tar.gz"
 
@@ -16,17 +16,6 @@ RDEPEND="sys-libs/zlib"
 
 SOURCES_DIR="${PN}${PV}/win"
 BUILD_IN_SEPARATE_DIR=yes
-
-src_prepare()
-{
-	pushd ..
-	epatch "${P}-add-pkgconfig-file.patch"
-	epatch "${P}-mingw-w64-system-zlib.patch"
-	popd
-	mv configure.in configure.ac
-	cp ../unix/tcl.pc.in tcl.pc.in
-	autoconf
-}
 
 src_configure()
 {
@@ -39,6 +28,7 @@ src_configure()
 	esac
 	econf --enable-shared \
 		--enable-threads \
+		--with-system-zlib \
 		${opt_64bit}
 }
 
