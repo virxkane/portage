@@ -13,6 +13,12 @@ LICENSE="LGPL-2.1"
 
 DEPEND="meta-virtual/pkg-config"
 
+src_prepare()
+{
+    epatch "${P}-skip-help2man.patch"
+    eautoreconf
+}
+
 src_configure()
 {
 	econf --enable-shared --enable-static
