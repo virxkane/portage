@@ -31,7 +31,8 @@ RDEPEND="sys-devel/libiconv
 		media-libs/libaom
 		media-libs/libass
 		media-libs/vidstab
-		media-libs/nv-codec-headers"
+		media-libs/nv-codec-headers
+		media-libs/vulkan-loader"
 
 SRC_URI="https://ffmpeg.org/releases/${P}.tar.bz2"
 
@@ -47,7 +48,7 @@ src_configure()
 		--enable-libfreetype --enable-libfontconfig \
 		--enable-libass \
 		--enable-libvidstab \
-		--enable-opengl --enable-vulkan \
+		--enable-vulkan \
 		--enable-d3d11va --enable-d3d12va --enable-dxva2 \
 		--enable-ffnvcodec --enable-nvenc --enable-nvdec \
 		--enable-sdl
