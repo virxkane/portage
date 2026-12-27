@@ -13,7 +13,7 @@ DEPEND="dev-lang/python"
 
 RDEPEND=">=meta-virtual/pthreads-2"
 
-MJ_PV="78"
+MJ_PV="79"
 
 SRC_URI="https://github.com/unicode-org/icu/releases/download/release-${PV}/icu4c-${PV}-sources.tgz"
 
