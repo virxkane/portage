@@ -15,7 +15,7 @@ RDEPEND="dev-libs/openssl"
 
 src_prepare()
 {
-	epatch "${P}-no-so-link.patch"
+	epatch "${PN}-1.4.6-no-so-link.patch"
 }
 
 src_configure()
