@@ -7,7 +7,7 @@ DESCRIPTION="Line and word breaking library"
 
 HOMEPAGE="https://github.com/adah1972/libunibreak"
 
-XY_PV=${PV/./_}
+XY_PV=${PV//./_}
 
 SRC_URI="https://github.com/adah1972/libunibreak/releases/download/libunibreak_${XY_PV}/${P}.tar.gz"
 
