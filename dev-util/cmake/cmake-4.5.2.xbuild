@@ -20,7 +20,7 @@ RDEPEND="net-misc/curl
 		app-crypt/rhash
 		>=dev-libs/libuv-1.38"
 
-SRC_URI="http://www.cmake.org/files/v4.3/${P}.tar.gz"
+SRC_URI="http://www.cmake.org/files/v4.5/${P}.tar.gz"
 
 src_configure()
 {
