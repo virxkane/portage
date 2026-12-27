@@ -22,11 +22,6 @@ SRC_URI="https://github.com/harfbuzz/${PN}/releases/download/${PV}/${P}.tar.xz"
 
 USE_CMAKE=yes
 
-src_prepare()
-{
-	epatch "${P}-cmake-fix.patch"
-}
-
 src_configure()
 {
 	econf -DBUILD_SHARED_LIBS=ON \
