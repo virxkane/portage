@@ -1,4 +1,4 @@
-# Copyright 2010-2024 Chernov A.A.
+# Copyright 2010-2026 Chernov A.A.
 # Distributed under the terms of the GNU General Public License v2
 
 DESCRIPTION="Free library for encoding X264/AVC streams"
@@ -9,7 +9,7 @@ LICENSE="GPL-2"
 
 DEPEND=">=dev-lang/nasm-2.13"
 
-X264_COMMIT="c196240409e4d7c01b47448d93b1f9683aaa7cf7"
+X264_COMMIT="0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee"
 SRC_URI="https://code.videolan.org/videolan/x264/-/archive/${X264_COMMIT}/x264-${X264_COMMIT}.tar.bz2 -> ${P}.tar.bz2"
 
 SOURCES_DIR="${PN}-${X264_COMMIT}"
