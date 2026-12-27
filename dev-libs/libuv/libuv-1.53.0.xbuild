@@ -17,7 +17,6 @@ SOURCES_DIR="${PN}-v${PV}"
 
 src_prepare()
 {
-	epatch "${P}-fix-typeconv.patch"
 	echo "m4_define([UV_EXTRA_AUTOMAKE_FLAGS], [])" > m4/libuv-extra-automake-flags.m4 || die
 	eautoreconf
 }
