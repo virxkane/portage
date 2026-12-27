@@ -17,7 +17,7 @@ SOURCES_DIR="vid.stab-${PV}"
 
 src_configure()
 {
-	econf -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+	econf \
 		-DUSE_OMP=ON \
 		-DBUILD_SHARED_LIBS=OFF
 }
