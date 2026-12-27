@@ -5,11 +5,11 @@
 
 DESCRIPTION="Yasm is a complete rewrite of the NASM assembler under the \"new\" BSD License"
 
-HOMEPAGE="http://www.tortall.net/projects/yasm/"
+HOMEPAGE="https://github.com/yasm/yasm"
 
 LICENSE="BSD"
 
-SRC_URI="http://www.tortall.net/projects/${PN}/releases/${P}.tar.gz"
+SRC_URI="https://github.com/yasm/yasm/releases/download/v${PV}/${P}.tar.gz"
 
 src_configure()
 {
