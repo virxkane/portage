@@ -9,8 +9,7 @@ LICENSE="GPL-2"
 
 DEPEND=">=dev-lang/nasm-2.13.0"
 
-MJ_PV=4.1
-#GIT_SNAP=20251114
+MJ_PV=4.2
 
 MY_P="${PN}_${MJ_PV}"
 SRC_URI="http://ftp.videolan.org/pub/videolan/x265/${PN}_${MJ_PV}.tar.gz"
@@ -18,13 +17,7 @@ SRC_URI="http://ftp.videolan.org/pub/videolan/x265/${PN}_${MJ_PV}.tar.gz"
 SOURCES_DIR="${MY_P}/source"
 
 USE_CMAKE=yes
-
-src_prepare()
-{
-	pushd ..
-	epatch "${P}-cmake-version-fix.patch"
-	popd
-}
+CMAKE_GENERATOR=Ninja
 
 src_configure()
 {
