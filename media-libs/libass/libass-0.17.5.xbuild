@@ -11,9 +11,11 @@ SRC_URI="https://github.com/libass/libass/releases/download/${PV}/${P}.tar.xz"
 
 LICENSE="ISC"
 
+DEPEND="dev-lang/nasm"
 RDEPEND="sys-devel/libiconv
 		media-libs/freetype
 		dev-libs/fribidi
+		dev-libs/libunibreak
 		media-libs/fontconfig
 		media-libs/harfbuzz"
 
@@ -22,5 +24,5 @@ DEPEND="dev-lang/nasm"
 src_configure()
 {
 	econf --enable-shared --enable-static \
-		--enable-fontconfig --enable-harfbuzz
+		--enable-fontconfig --enable-asm
 }
