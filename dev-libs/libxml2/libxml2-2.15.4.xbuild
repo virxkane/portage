@@ -5,7 +5,7 @@
 
 DESCRIPTION="Version 2 of the library to manipulate XML files"
 
-HOMEPAGE="http://www.xmlsoft.org/"
+HOMEPAGE="https://gitlab.gnome.org/GNOME/libxml2/"
 
 LICENSE="MIT"
 
@@ -16,9 +16,9 @@ RDEPEND="sys-devel/libiconv
 		app-arch/xz-utils
 		dev-libs/icu"
 
-MAJ_PV="2.15"
+MJ_PV="${PV%.*}"
 
-SRC_URI="https://download.gnome.org/sources/${PN}/${MAJ_PV}/${P}.tar.xz"
+SRC_URI="https://download.gnome.org/sources/${PN}/${MJ_PV}/${P}.tar.xz"
 
 src_configure()
 {
