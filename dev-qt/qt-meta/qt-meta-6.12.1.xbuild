@@ -26,6 +26,7 @@ RDEPEND="
 RDEPEND="${RDEPEND}
 	>=dev-qt/qt3d-${PV}
 	>=dev-qt/qt5compat-${PV}
+	>=dev-qt/qtcanvaspainter-${PV}
 	>=dev-qt/qtcharts-${PV}
 	>=dev-qt/qtconnectivity-${PV}
 	>=dev-qt/qtdatavis3d-${PV}
